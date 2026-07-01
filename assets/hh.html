@@ -1,0 +1,1101 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Habits from Hades</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-3.1.1.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B00',
+                        primaryDark: '#FF4500',
+                        secondary: '#1E1E2F',
+                        dark: '#0D0D1A',
+                        darkPanel: '#1A1A2E',
+                        accent: '#00BFFF',
+                        gold: '#FFD700',
+                        danger: '#DC2626',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap');
+
+        :root {
+            --glow-primary: rgba(255, 107, 0, 0.25);
+            --glow-accent: rgba(0, 191, 255, 0.2);
+            --glass-bg: rgba(30, 30, 47, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 40px rgba(255, 107, 0, 0.12);
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
+            --radius-card: 16px;
+            --radius-btn: 12px;
+            --transition-smooth: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #0D0D1A; 
+            color: #f8fafc;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+        .font-display { font-family: 'Playfair Display', serif; }
+
+        /* ===== LUCIDE ICONS STYLING ===== */
+        [data-lucide] {
+            width: 20px;
+            height: 20px;
+            stroke-width: 1.8;
+            transition: var(--transition-smooth);
+        }
+
+        .icon-sm [data-lucide],
+        [data-lucide].icon-sm {
+            width: 16px;
+            height: 16px;
+            stroke-width: 2;
+        }
+
+        .icon-md [data-lucide],
+        [data-lucide].icon-md {
+            width: 20px;
+            height: 20px;
+            stroke-width: 1.8;
+        }
+
+        .icon-lg [data-lucide],
+        [data-lucide].icon-lg {
+            width: 24px;
+            height: 24px;
+            stroke-width: 1.5;
+        }
+
+        .icon-xl [data-lucide],
+        [data-lucide].icon-xl {
+            width: 28px;
+            height: 28px;
+            stroke-width: 1.5;
+        }
+
+        .icon-primary { color: #FF6B00; }
+        .icon-accent { color: #00BFFF; }
+        .icon-muted { color: #6B6B80; }
+        .icon-white { color: #f8fafc; }
+
+        /* ===== GLASSMORPHISM ===== */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            transition: var(--transition-smooth);
+        }
+
+        .glass-panel:hover {
+            background: rgba(30, 30, 47, 0.78);
+            border-color: rgba(255, 107, 0, 0.12);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px) scale(1.008);
+        }
+
+        .glass-panel:hover [data-lucide].card-icon {
+            color: #FF6B00;
+            transform: translateY(-1px) scale(1.05);
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), 
+                        transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.06s; }
+        .reveal-delay-2 { transition-delay: 0.12s; }
+        .reveal-delay-3 { transition-delay: 0.18s; }
+        .reveal-delay-4 { transition-delay: 0.24s; }
+        .reveal-delay-5 { transition-delay: 0.3s; }
+        .reveal-delay-6 { transition-delay: 0.36s; }
+        .reveal-delay-7 { transition-delay: 0.42s; }
+        .reveal-delay-8 { transition-delay: 0.48s; }
+
+        /* ===== TAB SYSTEM ===== */
+        .tab-btn { 
+            transition: var(--transition-fast); 
+            position: relative;
+        }
+        .tab-btn.active { color: #FF6B00; }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 2.5px;
+            background: linear-gradient(90deg, #FF6B00, #FF4500);
+            border-radius: 0 0 4px 4px;
+        }
+        .tab-btn:not(.active):hover { color: rgba(255, 107, 0, 0.5); }
+        .tab-btn:not(.active):hover [data-lucide] { color: rgba(255, 107, 0, 0.5); }
+        .tab-btn.active [data-lucide] { 
+            color: #FF6B00; 
+            transform: scale(1.1);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: tabFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        @keyframes tabFadeIn { 
+            from { opacity: 0; transform: translateY(6px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B00, #FF4500);
+            box-shadow: 0 4px 20px var(--glow-primary);
+            border-radius: var(--radius-btn);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 8px 30px rgba(255, 107, 0, 0.45);
+            transform: translateY(-2px) scale(1.02);
+        }
+        .btn-primary:hover::before { opacity: 1; }
+        .btn-primary:active { 
+            transform: translateY(0) scale(0.97); 
+            box-shadow: 0 2px 10px var(--glow-primary);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-btn);
+            transition: var(--transition-smooth);
+        }
+        .btn-ghost:hover {
+            background: rgba(255, 107, 0, 0.06);
+            border-color: rgba(255, 107, 0, 0.25);
+            transform: scale(1.02);
+        }
+        .btn-ghost:active { transform: scale(0.97); }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 8px var(--glow-primary); }
+            50% { box-shadow: 0 0 24px rgba(255, 107, 0, 0.45); }
+        }
+
+        @keyframes float-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .float-subtle { animation: float-subtle 3s ease-in-out infinite; }
+
+        /* ===== HABIT CARDS ===== */
+        .habit-card {
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+        .habit-card:hover {
+            background: rgba(30, 30, 47, 0.82);
+            border-color: rgba(255, 107, 0, 0.18);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-3px) scale(1.012);
+        }
+        .habit-card:active { 
+            transform: translateY(0) scale(0.98);
+            transition: var(--transition-fast);
+        }
+
+        /* ===== CHECKBOX ===== */
+        .custom-checkbox {
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            background: rgba(13, 13, 26, 0.6);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .custom-checkbox:hover {
+            border-color: rgba(255, 107, 0, 0.4);
+            box-shadow: 0 0 12px rgba(255, 107, 0, 0.1);
+        }
+        .custom-checkbox:checked {
+            background: linear-gradient(135deg, #FF6B00, #FF4500);
+            border-color: #FF6B00;
+            box-shadow: 0 0 16px var(--glow-primary);
+        }
+        .custom-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* ===== LOGO ===== */
+        .logo-text {
+            background: linear-gradient(135deg, #FF6B00, #FF4500, #DC2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== STAT CARDS ===== */
+        .stat-card {
+            background: linear-gradient(145deg, rgba(30, 30, 47, 0.7), rgba(42, 42, 61, 0.4));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-card);
+            backdrop-filter: blur(8px);
+            transition: var(--transition-smooth);
+        }
+        .stat-card:hover {
+            border-color: rgba(255, 107, 0, 0.15);
+            box-shadow: 0 4px 20px rgba(255, 107, 0, 0.08);
+            transform: translateY(-2px);
+        }
+        .stat-card:hover [data-lucide] {
+            color: #FF6B00;
+            transform: scale(1.1);
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            animation: modalFadeIn 0.3s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-panel {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+            animation: modalSlideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes modalSlideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ===== LOCATION BADGE ===== */
+        .location-badge {
+            background: rgba(0, 191, 255, 0.08);
+            color: #00BFFF;
+            border: 1px solid rgba(0, 191, 255, 0.15);
+            border-radius: 20px;
+            transition: var(--transition-fast);
+        }
+        .location-badge [data-lucide] {
+            width: 12px;
+            height: 12px;
+            stroke-width: 2;
+            color: #00BFFF;
+        }
+
+        /* ===== INPUTS ===== */
+        input[type="text"], input[type="number"], textarea, select {
+            background: rgba(13, 13, 26, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            border-radius: var(--radius-btn);
+            padding: 12px 16px;
+            width: 100%;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: var(--transition-smooth);
+        }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: rgba(255, 107, 0, 0.4);
+            box-shadow: 0 0 16px rgba(255, 107, 0, 0.08);
+            background: rgba(13, 13, 26, 0.8);
+        }
+        input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.2); }
+
+        /* ===== FAB BUTTON ===== */
+        .fab-btn {
+            animation: pulse-glow 2.5s ease-in-out infinite;
+            border-radius: 16px;
+            width: 56px;
+            height: 56px;
+        }
+        .fab-btn [data-lucide] {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2.5;
+            color: white;
+        }
+
+        /* ===== NAV ===== */
+        .nav-bar {
+            background: rgba(26, 26, 46, 0.92);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .nav-bar [data-lucide] {
+            width: 22px;
+            height: 22px;
+            stroke-width: 1.8;
+        }
+
+        /* ===== HEADER ===== */
+        .header-bar {
+            background: rgba(30, 30, 47, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ===== HARM INDICATOR ===== */
+        .harm-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 107, 0, 0.2);
+            transition: var(--transition-fast);
+        }
+        .harm-dot.active {
+            background: #FF6B00;
+            box-shadow: 0 0 6px rgba(255, 107, 0, 0.4);
+        }
+
+        /* ===== ICON CIRCLE ===== */
+        .icon-circle {
+            transition: var(--transition-smooth);
+        }
+        .habit-card:hover .icon-circle {
+            box-shadow: 0 0 14px var(--glow-primary);
+            transform: scale(1.06);
+            border-color: rgba(255, 107, 0, 0.3);
+        }
+        .habit-card:hover .icon-circle [data-lucide] {
+            color: #FF6B00;
+            transform: scale(1.05);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (min-width: 768px) {
+            .habits-grid { grid-template-columns: repeat(2, 1fr); }
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+            .today-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        }
+        @media (min-width: 1024px) {
+            .habits-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .number-label {
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden relative" style="padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));">
+
+    <!-- Header -->
+    <header class="header-bar flex items-center justify-between px-5 py-3.5 z-20">
+        <div class="flex items-center gap-2.5">
+            <i data-lucide="flame" class="icon-lg icon-primary"></i>
+            <span class="font-black text-lg tracking-tight logo-text uppercase font-display">Hades</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="text-xs text-gray-400 font-medium bg-dark/40 px-3 py-1.5 rounded-full border border-white/5 flex items-center gap-1.5">
+                <i data-lucide="zap" class="icon-sm icon-accent"></i>
+                Day <span class="text-primary font-bold">7</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto w-full relative z-10" id="main-content">
+        
+        <!-- Tab 1: Sins -->
+        <section id="tab-sins" class="tab-content active w-full px-4 py-6 max-w-6xl mx-auto">
+            <div class="flex justify-between items-end mb-6 reveal">
+                <div>
+                    <p class="text-[11px] text-gray-500 uppercase tracking-widest font-medium mb-1">track your</p>
+                    <h2 class="text-3xl font-display font-black italic text-white leading-none">Bad <span class="logo-text">Habits</span></h2>
+                </div>
+                <span class="text-xs text-gray-600 font-medium flex items-center gap-1.5">
+                    <i data-lucide="list" class="icon-sm icon-muted"></i>
+                    <span id="habit-count">8</span> tracked
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 habits-grid gap-4 pb-24" id="habits-list"></div>
+
+
+        </section>
+
+        <!-- Tab 2: Today -->
+        <section id="tab-today" class="tab-content w-full px-4 py-6 max-w-5xl mx-auto">
+            <div class="mb-6 reveal">
+                <p class="text-[11px] text-gray-500 uppercase tracking-widest font-medium mb-1">check in</p>
+                <h2 class="text-3xl font-display font-black italic text-white leading-none"><span class="logo-text">Today</span></h2>
+                <p class="text-gray-500 text-sm mt-2 font-medium flex items-center gap-1.5" id="today-date">
+                    <i data-lucide="calendar" class="icon-sm icon-muted"></i>
+                    <span id="today-date-text"></span>
+                </p>
+            </div>
+
+            <div class="today-layout">
+                <div>
+                    <div class="flex flex-col gap-3 pb-6" id="today-list"></div>
+                </div>
+                <div id="today-detail-panel" class="hidden md:block">
+                    <div class="glass-panel p-8 sticky top-4">
+                        <div class="text-center text-gray-600">
+                            <i data-lucide="mouse-pointer-click" class="icon-xl icon-muted float-subtle mx-auto mb-3"></i>
+                            <p class="text-sm font-medium">Select a habit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Analytics -->
+        <section id="tab-analytics" class="tab-content w-full px-4 py-6 max-w-5xl mx-auto">
+            <div class="mb-6 reveal">
+                <p class="text-[11px] text-gray-500 uppercase tracking-widest font-medium mb-1">your progress</p>
+                <h2 class="text-3xl font-display font-black italic text-white leading-none"><span class="logo-text">Analytics</span></h2>
+            </div>
+
+            <div class="grid grid-cols-2 stats-grid gap-3 mb-6">
+                <div class="stat-card p-4 text-center reveal reveal-delay-1">
+                    <i data-lucide="trophy" class="icon-sm icon-accent mx-auto mb-2"></i>
+                    <p class="text-[10px] text-gray-500 mb-1 uppercase tracking-widest font-medium">Best Day</p>
+                    <p class="text-lg font-bold text-accent">Monday</p>
+                </div>
+                <div class="stat-card p-4 text-center reveal reveal-delay-2">
+                    <i data-lucide="alert-triangle" class="icon-sm icon-primary mx-auto mb-2"></i>
+                    <p class="text-[10px] text-gray-500 mb-1 uppercase tracking-widest font-medium">Worst Day</p>
+                    <p class="text-lg font-bold text-primary">Friday</p>
+                </div>
+                <div class="stat-card p-4 text-center reveal reveal-delay-3">
+                    <i data-lucide="target" class="icon-sm mx-auto mb-2" style="color: #FFD700;"></i>
+                    <p class="text-[10px] text-gray-500 mb-1 uppercase tracking-widest font-medium">Avg Score</p>
+                    <p class="text-lg font-bold text-gold">3.2<span class="text-xs text-gray-500">/5</span></p>
+                </div>
+                <div class="stat-card p-4 text-center reveal reveal-delay-4">
+                    <i data-lucide="hash" class="icon-sm icon-white mx-auto mb-2"></i>
+                    <p class="text-[10px] text-gray-500 mb-1 uppercase tracking-widest font-medium">Total</p>
+                    <p class="text-lg font-bold text-white">42</p>
+                </div>
+            </div>
+
+            <div class="glass-panel p-5 mb-4 reveal reveal-delay-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="pie-chart" class="icon-sm icon-primary"></i>
+                    <h3 class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">Triggered vs Avoided</h3>
+                </div>
+                <div id="chart-pie" style="width:100%;height:250px;"></div>
+            </div>
+
+            <div class="glass-panel p-5 mb-4 reveal reveal-delay-6">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="bar-chart-3" class="icon-sm icon-primary"></i>
+                    <h3 class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">Daily Breakdown</h3>
+                </div>
+                <div id="chart-bar" style="width:100%;height:250px;"></div>
+            </div>
+
+            <div class="glass-panel p-5 mb-6 reveal reveal-delay-7">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="trending-up" class="icon-sm icon-primary"></i>
+                    <h3 class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">4-Week Progress</h3>
+                </div>
+                <div id="chart-line" style="width:100%;height:250px;"></div>
+            </div>
+        </section>
+
+        <!-- Tab 4: Profile -->
+        <section id="tab-profile" class="tab-content w-full px-4 py-6 max-w-xl mx-auto">
+            <div class="mb-6 reveal">
+                <p class="text-[11px] text-gray-500 uppercase tracking-widest font-medium mb-1">your</p>
+                <h2 class="text-3xl font-display font-black italic text-white leading-none"><span class="logo-text">Profile</span></h2>
+            </div>
+
+            <div class="glass-panel p-6 mb-6 reveal reveal-delay-1">
+                <div class="flex flex-col items-center mb-6">
+                    <div class="relative mb-5">
+                        <div class="w-24 h-24 rounded-full overflow-hidden" style="border: 3px solid #FF6B00; box-shadow: 0 0 20px var(--glow-primary);">
+                            <img id="avatar-img" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-4.jpg" alt="Avatar" class="w-full h-full object-cover">
+                        </div>
+                        <label class="absolute bottom-0 right-0 w-8 h-8 rounded-full btn-primary flex items-center justify-center cursor-pointer" style="border-radius: 50%;">
+                            <i data-lucide="camera" class="icon-sm icon-white"></i>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                        </label>
+                    </div>
+                    <input type="text" id="profile-name" placeholder="Your name" value="Alex" class="text-center mb-2 font-bold text-lg">
+                    <input type="text" id="profile-nickname" placeholder="Nickname" value="@sinner_alex" class="text-center text-sm" style="color: rgba(255,255,255,0.35);">
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="stat-card p-3 text-center">
+                        <i data-lucide="calendar-days" class="icon-sm icon-primary mx-auto mb-1"></i>
+                        <p class="text-[9px] text-gray-500 uppercase tracking-widest">Days</p>
+                        <p class="text-xl number-label text-primary">7</p>
+                    </div>
+                    <div class="stat-card p-3 text-center">
+                        <i data-lucide="check-circle-2" class="icon-sm icon-accent mx-auto mb-1"></i>
+                        <p class="text-[9px] text-gray-500 uppercase tracking-widest">Tracked</p>
+                        <p class="text-xl number-label text-accent">42</p>
+                    </div>
+                    <div class="stat-card p-3 text-center">
+                        <i data-lucide="gauge" class="icon-sm mx-auto mb-1" style="color: #FFD700;"></i>
+                        <p class="text-[9px] text-gray-500 uppercase tracking-widest">Avg</p>
+                        <p class="text-xl number-label text-gold">3.2</p>
+                    </div>
+                </div>
+
+                <button onclick="resetData()" class="btn-ghost w-full py-3 text-red-400 font-semibold text-sm border-red-900/40 hover:bg-red-900/15 hover:border-red-700/50 flex items-center justify-center gap-2">
+                    <i data-lucide="trash-2" class="icon-sm" style="color: inherit;"></i>
+                    Reset All Data
+                </button>
+            </div>
+        </section>
+    </main>
+    <!-- FAB Button - ВЫНЕСЕНА наружу -->
+    <button id="fab-add" onclick="openAddHabitModal()"
+            class="fab-btn fixed right-5 btn-primary flex items-center justify-center z-40 md:right-10"
+            style="bottom: calc(80px + env(safe-area-inset-bottom, 0px));">
+        <i data-lucide="plus"></i>
+    </button>
+
+
+    <!-- Add Habit Modal -->
+    <div id="add-habit-modal" class="fixed inset-0 z-50 hidden modal-overlay items-center justify-center p-4">
+        <div class="modal-panel p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-display font-bold italic text-white flex items-center gap-2">
+                    <i data-lucide="flame" class="icon-md icon-primary"></i>
+                    New <span class="logo-text">Sin</span>
+                </h3>
+                <button onclick="closeAddHabitModal()" class="w-9 h-9 rounded-full bg-dark/60 flex items-center justify-center text-gray-400 hover:text-white hover:bg-dark transition-all">
+                    <i data-lucide="x" class="icon-sm"></i>
+                </button>
+            </div>
+            <div class="flex flex-col gap-4">
+                <div>
+                    <label class="text-[10px] text-gray-500 mb-1.5 block uppercase tracking-widest font-medium">Name</label>
+                    <input type="text" id="new-habit-name" placeholder="e.g., Interrupting conversations">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-500 mb-1.5 block uppercase tracking-widest font-medium">Description</label>
+                    <textarea id="new-habit-desc" rows="2" placeholder="Describe the bad habit..."></textarea>
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-500 mb-1.5 block uppercase tracking-widest font-medium flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="icon-sm icon-muted"></i> Location
+                    </label>
+                    <select id="new-habit-location">
+                        <option value="café">☕ Café</option>
+                        <option value="walk">🚶 Walk</option>
+                        <option value="party">🎉 Party</option>
+                        <option value="work">💼 Work</option>
+                        <option value="home">🏠 Home</option>
+                        <option value="gym">🏋️ Gym</option>
+                        <option value="online">💬 Online</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-500 mb-2 block uppercase tracking-widest font-medium flex items-center gap-1.5">
+                        <i data-lucide="thermometer" class="icon-sm icon-muted"></i> Harmfulness
+                    </label>
+                    <div class="flex gap-1.5" id="harm-rating">
+                        <button onclick="setHarmRating(1)" class="harm-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">1</button>
+                        <button onclick="setHarmRating(2)" class="harm-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">2</button>
+                        <button onclick="setHarmRating(3)" class="harm-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">3</button>
+                        <button onclick="setHarmRating(4)" class="harm-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">4</button>
+                        <button onclick="setHarmRating(5)" class="harm-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">5</button>
+                    </div>
+                </div>
+                <button onclick="addHabit()" class="btn-primary py-3.5 text-white font-bold uppercase tracking-wider mt-2 text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="plus-circle" class="icon-sm icon-white"></i>
+                    Add Sin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden modal-overlay items-end md:items-center justify-center">
+        <div class="modal-panel p-6 w-full max-w-md max-h-[80vh] overflow-y-auto rounded-b-none md:rounded-b-[20px]">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2" id="detail-title">
+                    <i data-lucide="edit-3" class="icon-sm icon-primary"></i>
+                    <span id="detail-title-text">Detail</span>
+                </h3>
+                <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-dark/60 flex items-center justify-center text-gray-400 hover:text-white hover:bg-dark transition-all">
+                    <i data-lucide="x" class="icon-sm"></i>
+                </button>
+            </div>
+            <div class="flex flex-col gap-4">
+                <div>
+                    <label class="text-[10px] text-gray-500 mb-1.5 block uppercase tracking-widest font-medium flex items-center gap-1.5">
+                        <i data-lucide="image" class="icon-sm icon-muted"></i> Photo
+                    </label>
+                    <label class="w-full h-32 rounded-xl border-2 border-dashed border-gray-700/60 flex flex-col items-center justify-center cursor-pointer hover:border-primary/30 transition-all duration-300" id="photo-upload-label">
+                        <i data-lucide="camera" class="icon-lg icon-muted mb-2"></i>
+                        <span class="text-xs text-gray-600 font-medium">tap to upload</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                        <img id="detail-photo-preview" class="hidden w-full h-full object-cover rounded-xl">
+                    </label>
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-500 mb-1.5 block uppercase tracking-widest font-medium flex items-center gap-1.5">
+                        <i data-lucide="file-text" class="icon-sm icon-muted"></i> Notes
+                    </label>
+                    <textarea id="detail-notes" rows="3" placeholder="What happened?"></textarea>
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-500 mb-2 block uppercase tracking-widest font-medium flex items-center gap-1.5">
+                        <i data-lucide="activity" class="icon-sm icon-muted"></i> Intensity
+                    </label>
+                    <div class="flex gap-1.5" id="detail-rating">
+                        <button onclick="setDetailRating(1)" class="detail-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">1</button>
+                        <button onclick="setDetailRating(2)" class="detail-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">2</button>
+                        <button onclick="setDetailRating(3)" class="detail-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">3</button>
+                        <button onclick="setDetailRating(4)" class="detail-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">4</button>
+                        <button onclick="setDetailRating(5)" class="detail-star w-10 h-10 rounded-lg bg-dark/40 border border-white/5 flex items-center justify-center text-sm font-bold text-gray-600 transition-all duration-200 hover:border-primary/30">5</button>
+                    </div>
+                </div>
+                <button onclick="saveDetail()" class="btn-primary py-3.5 text-white font-bold uppercase tracking-wider text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="check" class="icon-sm icon-white"></i>
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="nav-bar fixed bottom-0 w-full z-30" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+        <div class="flex justify-around items-center h-[68px] px-2 max-w-5xl mx-auto">
+            <button class="tab-btn active flex flex-col items-center justify-center w-16 h-full text-gray-500" onclick="switchTab('tab-sins', this)">
+                <i data-lucide="flame" class="mb-0.5"></i>
+                <span class="text-[9px] font-semibold uppercase tracking-wider">Sins</span>
+            </button>
+            <button class="tab-btn flex flex-col items-center justify-center w-16 h-full text-gray-500" onclick="switchTab('tab-today', this)">
+                <i data-lucide="check-square" class="mb-0.5"></i>
+                <span class="text-[9px] font-semibold uppercase tracking-wider">Today</span>
+            </button>
+            <button class="tab-btn flex flex-col items-center justify-center w-16 h-full text-gray-500" onclick="switchTab('tab-analytics', this)">
+                <i data-lucide="bar-chart-2" class="mb-0.5"></i>
+                <span class="text-[9px] font-semibold uppercase tracking-wider">Stats</span>
+            </button>
+            <button class="tab-btn flex flex-col items-center justify-center w-16 h-full text-gray-500" onclick="switchTab('tab-profile', this)">
+                <i data-lucide="user" class="mb-0.5"></i>
+                <span class="text-[9px] font-semibold uppercase tracking-wider">You</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        // ==================== DATA ====================
+        let habits = [
+            { id: 1, name: "Interrupting conversations", desc: "Cutting people off mid-sentence", location: "café", harm: 4, icon: "message-circle-off" },
+            { id: 2, name: "Scrolling phone during meetups", desc: "Being glued to the screen while with friends", location: "café", harm: 5, icon: "smartphone" },
+            { id: 3, name: "Being late to meetings", desc: "Always showing up 10-15 min late", location: "walk", harm: 3, icon: "clock" },
+            { id: 4, name: "Gossiping behind backs", desc: "Talking about friends when they're not around", location: "party", harm: 5, icon: "ear-off" },
+            { id: 5, name: "Not listening when others talk", desc: "Zoning out during conversations", location: "café", harm: 4, icon: "brain" },
+            { id: 6, name: "Canceling plans last minute", desc: "Bailing on friends at the last second", location: "home", harm: 4, icon: "calendar-x" },
+            { id: 7, name: "Bragging too much", desc: "Constantly showing off achievements", location: "party", harm: 3, icon: "crown" },
+            { id: 8, name: "Criticizing in public", desc: "Calling out friends' mistakes in front of others", location: "work", harm: 5, icon: "megaphone" },
+        ];
+
+        let todayData = {};
+        let weeklyData = {
+            Mon: { triggered: 3, avoided: 5 },
+            Tue: { triggered: 2, avoided: 6 },
+            Wed: { triggered: 4, avoided: 4 },
+            Thu: { triggered: 1, avoided: 7 },
+            Fri: { triggered: 5, avoided: 3 },
+            Sat: { triggered: 3, avoided: 5 },
+            Sun: { triggered: 2, avoided: 6 },
+        };
+
+        let progressData = [65, 70, 58, 75];
+        let newHabitRating = 3;
+        let detailRating = 3;
+        let currentDetailHabitId = null;
+
+        // ==================== INTERSECTION OBSERVER ====================
+        const observerOptions = { threshold: 0.08, rootMargin: '0px 0px -20px 0px' };
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, observerOptions);
+
+        function observeRevealElements() {
+            document.querySelectorAll('.reveal:not(.visible)').forEach(el => revealObserver.observe(el));
+        }
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) selectedTab.classList.add('active');
+            btnElement.classList.add('active');
+
+            setTimeout(() => {
+                observeRevealElements();
+                if (tabId === 'tab-analytics') renderCharts();
+                if (tabId === 'tab-today') renderToday();
+                lucide.createIcons();
+            }, 50);
+        }
+
+        // ==================== RENDER HABITS ====================
+        function renderHabits() {
+            const container = document.getElementById('habits-list');
+            container.innerHTML = habits.map((h, index) => `
+                <div class="habit-card glass-panel p-5 reveal reveal-delay-${Math.min(index + 1, 8)}">
+                    <div class="flex items-start gap-4 mb-3">
+                        <div class="icon-circle w-11 h-11 rounded-full bg-dark/70 flex items-center justify-center border border-primary/15 flex-shrink-0">
+                            <i data-lucide="${h.icon || 'circle-dot'}" class="card-icon icon-primary" style="width:18px;height:18px;stroke-width:1.8;"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-semibold text-white text-sm leading-snug">${h.name}</h4>
+                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">${h.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-white/5">
+                        <span class="location-badge text-[10px] px-2.5 py-1 font-medium inline-flex items-center gap-1">
+                            <i data-lucide="map-pin" style="width:10px;height:10px;stroke-width:2;color:#00BFFF;"></i>
+                            ${h.location}
+                        </span>
+                        <div class="flex gap-1">
+                            ${renderHarmDots(h.harm)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('habit-count').textContent = habits.length;
+            setTimeout(() => { observeRevealElements(); lucide.createIcons(); }, 50);
+        }
+
+        function renderHarmDots(count) {
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                html += `<span class="harm-dot ${i < count ? 'active' : ''}"></span>`;
+            }
+            return html;
+        }
+
+        // ==================== ADD HABIT MODAL ====================
+        function openAddHabitModal() {
+            document.getElementById('add-habit-modal').classList.remove('hidden');
+            document.getElementById('add-habit-modal').classList.add('flex');
+            newHabitRating = 3;
+            updateHarmStars();
+            setTimeout(() => lucide.createIcons(), 50);
+        }
+
+        function closeAddHabitModal() {
+            document.getElementById('add-habit-modal').classList.add('hidden');
+            document.getElementById('add-habit-modal').classList.remove('flex');
+            document.getElementById('new-habit-name').value = '';
+            document.getElementById('new-habit-desc').value = '';
+        }
+
+        function setHarmRating(val) {
+            newHabitRating = val;
+            updateHarmStars();
+        }
+
+        function updateHarmStars() {
+            document.querySelectorAll('.harm-star').forEach((star, i) => {
+                if (i < newHabitRating) {
+                    star.style.background = 'rgba(255, 107, 0, 0.15)';
+                    star.style.borderColor = 'rgba(255, 107, 0, 0.4)';
+                    star.style.color = '#FF6B00';
+                } else {
+                    star.style.background = 'rgba(13, 13, 26, 0.4)';
+                    star.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                    star.style.color = '#4a4a6a';
+                }
+            });
+        }
+
+        function addHabit() {
+            const name = document.getElementById('new-habit-name').value.trim();
+            const desc = document.getElementById('new-habit-desc').value.trim();
+            const location = document.getElementById('new-habit-location').value;
+            
+            if (!name) return;
+
+            const icons = ['circle-dot', 'zap', 'alert-circle', 'eye-off', 'volume-x', 'shield-off', 'x-circle', 'ban'];
+            habits.push({
+                id: Date.now(),
+                name: name,
+                desc: desc || 'No description',
+                location: location,
+                harm: newHabitRating,
+                icon: icons[Math.floor(Math.random() * icons.length)]
+            });
+
+            renderHabits();
+            closeAddHabitModal();
+        }
+
+        // ==================== TODAY TAB ====================
+        function renderToday() {
+            const now = new Date();
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            document.getElementById('today-date-text').textContent = now.toLocaleDateString('en-US', options);
+
+            const container = document.getElementById('today-list');
+            container.innerHTML = habits.map((h, index) => {
+                const checked = todayData[h.id] && todayData[h.id].checked;
+                return `
+                    <div class="glass-panel p-4 flex items-center gap-4 reveal reveal-delay-${Math.min(index + 1, 8)}">
+                        <input type="checkbox" class="custom-checkbox" 
+                            ${checked ? 'checked' : ''} 
+                            onchange="toggleToday(${h.id}, this.checked)">
+                        <div class="flex-1 min-w-0 cursor-pointer" onclick="openDetailModal(${h.id})">
+                            <h4 class="font-semibold text-white text-sm truncate ${checked ? 'line-through opacity-50' : ''}">${h.name}</h4>
+                            <div class="flex items-center gap-2 mt-1.5">
+                                <span class="location-badge text-[9px] px-2 py-0.5 inline-flex items-center gap-1">
+                                    <i data-lucide="map-pin" style="width:9px;height:9px;stroke-width:2;color:#00BFFF;"></i>
+                                    ${h.location}
+                                </span>
+                                <div class="flex gap-0.5">${renderHarmDots(h.harm)}</div>
+                            </div>
+                        </div>
+                        <button onclick="openDetailModal(${h.id})" class="w-8 h-8 rounded-full bg-dark/50 border border-white/8 flex items-center justify-center text-gray-600 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all duration-300 flex-shrink-0">
+                            <i data-lucide="pencil" style="width:13px;height:13px;stroke-width:2;"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            setTimeout(() => { observeRevealElements(); lucide.createIcons(); }, 50);
+        }
+
+        function toggleToday(habitId, checked) {
+            if (!todayData[habitId]) todayData[habitId] = {};
+            todayData[habitId].checked = checked;
+            renderToday();
+        }
+
+        // ==================== DETAIL MODAL ====================
+        function openDetailModal(habitId) {
+            currentDetailHabitId = habitId;
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            document.getElementById('detail-title-text').textContent = habit.name;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+
+            const data = todayData[habitId] || {};
+            document.getElementById('detail-notes').value = data.notes || '';
+            detailRating = data.rating || 3;
+            updateDetailStars();
+
+            document.getElementById('detail-photo-preview').classList.add('hidden');
+            document.getElementById('detail-photo-preview').src = '';
+            if (data.photo) {
+                document.getElementById('detail-photo-preview').src = data.photo;
+                document.getElementById('detail-photo-preview').classList.remove('hidden');
+            }
+            setTimeout(() => lucide.createIcons(), 50);
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.getElementById('detail-modal').classList.remove('flex');
+        }
+
+        function setDetailRating(val) {
+            detailRating = val;
+            updateDetailStars();
+        }
+
+        function updateDetailStars() {
+            document.querySelectorAll('.detail-star').forEach((star, i) => {
+                if (i < detailRating) {
+                    star.style.background = 'rgba(255, 107, 0, 0.15)';
+                    star.style.borderColor = 'rgba(255, 107, 0, 0.4)';
+                    star.style.color = '#FF6B00';
+                } else {
+                    star.style.background = 'rgba(13, 13, 26, 0.4)';
+                    star.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                    star.style.color = '#4a4a6a';
+                }
+            });
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('detail-photo-preview').src = e.target.result;
+                document.getElementById('detail-photo-preview').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveDetail() {
+            if (!currentDetailHabitId) return;
+            if (!todayData[currentDetailHabitId]) todayData[currentDetailHabitId] = {};
+            
+            todayData[currentDetailHabitId].notes = document.getElementById('detail-notes').value;
+            todayData[currentDetailHabitId].rating = detailRating;
+            
+            const photoEl = document.getElementById('detail-photo-preview');
+            if (photoEl.src && !photoEl.classList.contains('hidden')) {
+                todayData[currentDetailHabitId].photo = photoEl.src;
+            }
+
+            closeDetailModal();
+            renderToday();
+        }
+
+        // ==================== CHARTS ====================
+        function renderCharts() {
+            const totalTriggered = Object.values(weeklyData).reduce((s, d) => s + d.triggered, 0);
+            const totalAvoided = Object.values(weeklyData).reduce((s, d) => s + d.avoided, 0);
+
+            const baseLayout = {
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                font: { color: '#6B6B80', family: 'Inter', size: 11 },
+                margin: { t: 20, b: 40, l: 35, r: 20 },
+            };
+
+            Plotly.newPlot('chart-pie', [{
+                values: [totalTriggered, totalAvoided],
+                labels: ['Triggered', 'Avoided'],
+                type: 'pie',
+                marker: { colors: ['#DC2626', '#FF6B00'] },
+                textfont: { color: '#fff', size: 12, family: 'Inter' },
+                hole: 0.55,
+                textposition: 'outside'
+            }], {
+                ...baseLayout,
+                margin: { t: 20, b: 20, l: 20, r: 20 },
+                showlegend: true,
+                legend: { font: { color: '#6B6B80', family: 'Inter', size: 11 } }
+            }, { responsive: true, displayModeBar: false });
+
+            const days = Object.keys(weeklyData);
+            const triggered = days.map(d => weeklyData[d].triggered);
+            const avoided = days.map(d => weeklyData[d].avoided);
+
+            Plotly.newPlot('chart-bar', [
+                { x: days, y: triggered, type: 'bar', name: 'Triggered', marker: { color: '#DC2626' } },
+                { x: days, y: avoided, type: 'bar', name: 'Avoided', marker: { color: '#FF6B00' } }
+            ], {
+                ...baseLayout,
+                barmode: 'group',
+                bargap: 0.35,
+                xaxis: { gridcolor: 'rgba(255,255,255,0.03)' },
+                yaxis: { gridcolor: 'rgba(255,255,255,0.03)' },
+                legend: { font: { color: '#6B6B80', family: 'Inter' }, orientation: 'h', y: -0.25 }
+            }, { responsive: true, displayModeBar: false });
+
+            Plotly.newPlot('chart-line', [{
+                x: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                y: progressData,
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: { color: '#FF6B00', width: 3, shape: 'spline' },
+                marker: { color: '#FF6B00', size: 9, line: { color: '#FFD700', width: 2 } },
+                fill: 'tozeroy',
+                fillcolor: 'rgba(255, 107, 0, 0.05)'
+            }], {
+                ...baseLayout,
+                xaxis: { gridcolor: 'rgba(255,255,255,0.03)' },
+                yaxis: { gridcolor: 'rgba(255,255,255,0.03)', range: [0, 100] }
+            }, { responsive: true, displayModeBar: false });
+        }
+
+        // ==================== PROFILE ====================
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatar-img').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetData() {
+            todayData = {};
+            habits = habits.slice(0, 8);
+            renderHabits();
+            renderToday();
+        }
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Lucide icons
+            lucide.createIcons();
+
+            renderHabits();
+            renderToday();
+            updateHarmStars();
+            updateDetailStars();
+            setTimeout(observeRevealElements, 100);
+        });
+    </script>
+
+
+</body></html>
